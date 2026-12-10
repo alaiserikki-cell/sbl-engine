@@ -62,6 +62,9 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promi
       });
     } catch (e) {
       if (e instanceof ApiError) {
+        // Log only Google's machine-readable reason code, never the message.
+        const reason = e.message.match(/"reason":\s*"([A-Z_]+)"/)?.[1] ?? "unknown";
+        console.error("[gemini]", e.status, reason);
         if (e.status === 400 && /API key/i.test(e.message)) throw new LlmError("Gemini API key was rejected.");
         if (e.status === 401 || e.status === 403) throw new LlmError("Gemini API key was rejected.");
         if (e.status === 429) throw new LlmError("Rate limited by the Gemini API. Try again shortly.");
