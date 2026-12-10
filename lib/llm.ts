@@ -67,7 +67,10 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promi
         if (e.status === 429) throw new LlmError("Rate limited by the Gemini API. Try again shortly.");
         throw new LlmError(`Gemini API error ${e.status}.`);
       }
-      throw e;
+      if (e instanceof TypeError && /header/i.test(e.message)) {
+        throw new LlmError("GEMINI_API_KEY is malformed: it must be one key on one line, with no spaces.");
+      }
+      throw new LlmError("Could not reach the Gemini API.");
     }
 
     const finish = resp.candidates?.[0]?.finishReason;

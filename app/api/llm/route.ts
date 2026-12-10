@@ -29,7 +29,8 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     const msg = e instanceof LlmError ? e.message : "Unexpected server error.";
-    if (!(e instanceof LlmError)) console.error("[llm route]", (e as Error)?.message);
+    // Log only the error type: SDK messages can echo request headers (the API key).
+    if (!(e instanceof LlmError)) console.error("[llm route]", (e as Error)?.name ?? "Error");
     return NextResponse.json({ error: msg }, { status: 502 });
   }
 }
