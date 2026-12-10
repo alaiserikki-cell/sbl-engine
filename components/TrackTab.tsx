@@ -25,7 +25,7 @@ export function TrackTab({ campaign, setCampaign }: { campaign: Campaign; setCam
     if (!codes.length) return;
     let r: { clicks: Record<string, number> };
     try {
-      const res = await fetch(`/api/links?codes=${codes.join(",")}`);
+      const res = await fetch(`/r/_counts.${codes.join(",")}`, { cache: "no-store" });
       if (!res.ok) return;
       r = await res.json();
     } catch {
@@ -40,7 +40,7 @@ export function TrackTab({ campaign, setCampaign }: { campaign: Campaign; setCam
   // Register links with the server (idempotent), then poll click counts.
   useEffect(() => {
     let stop = false;
-    fetch("/api/links", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ links: campaign.links }) })
+    fetch("/r/_register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ links: campaign.links }) })
       .then(() => { if (!stop) poll(); });
     const t = setInterval(() => { if (!stop) poll(); }, 4000);
     return () => { stop = true; clearInterval(t); };

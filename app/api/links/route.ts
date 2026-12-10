@@ -15,6 +15,12 @@ export async function GET(req: Request) {
   const { pathname, searchParams: params } = new URL(req.url);
   // A rewrite may hand us the original /r/{code} URL, or /api/links?r={code}.
   const code = pathname.match(/^\/r\/([^/]+)$/)?.[1] ?? params.get("r");
+  // /r/_counts.{code},{code}: click counts. In the path, not the query: on Vercel,
+  // requests with a query string were served without this store's data.
+  if (code?.startsWith("_counts.")) {
+    const codes = decodeURIComponent(code.slice("_counts.".length)).split(",");
+    return NextResponse.json({ clicks: Object.fromEntries(codes.map((c) => [c, store.clicks.get(c) ?? 0])) });
+  }
   if (code !== null) {
     const url = store.links.get(code);
     if (!url) return new NextResponse("Unknown or expired tracking link.", { status: 404 });
