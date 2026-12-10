@@ -2,11 +2,37 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
 
-/** Mock mode: no credentials, or MOCK_CLAUDE=1. Lets the demo run offline. */
-export function isMock(): boolean {
-  if (process.env.MOCK_CLAUDE === "1") return true;
-  return !(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+// Set when Anthropic rejects the configured key; the server then serves labelled mock output.
+const state = globalThis as unknown as { __sblKeyRejected?: boolean };
+
+export type MockReason = "forced" | "no_key" | "key_rejected" | null;
+
+export function mockReason(): MockReason {
+  if (process.env.MOCK_CLAUDE === "1") return "forced";
+  if (!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN)) return "no_key";
+  if (state.__sblKeyRejected) return "key_rejected";
+  return null;
 }
+
+/** Mock mode: forced, no credentials, or the key was rejected. Lets the demo run offline. */
+export function isMock(): boolean {
+  return mockReason() !== null;
+}
+
+/** Log only the key's non-secret shape, to diagnose bad pastes. Never logs the key. */
+function logKeyShape() {
+  const k = process.env.ANTHROPIC_API_KEY ?? "";
+  const prefix = k.startsWith("sk-ant-") ? k.slice(0, Math.min(13, k.indexOf("-", 7) + 1 || 13)) : k.slice(0, 3);
+  console.error("[claude] key shape", {
+    length: k.length,
+    prefix,
+    whitespace: /\s/.test(k),
+    quotes: /["']/.test(k),
+    containsVarName: k.includes("ANTHROPIC_API_KEY"),
+  });
+}
+
+export class KeyRejectedError extends Error {}
 
 export function modelName(): string {
   return process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
@@ -74,7 +100,11 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promi
     } catch (e) {
       // Log only status + error type, never the message or headers.
       if (e instanceof Anthropic.APIError) console.error("[claude]", e.status, (e.error as { error?: { type?: string } })?.error?.type ?? "unknown");
-      if (e instanceof Anthropic.AuthenticationError) throw new ClaudeError("Anthropic API key was rejected.");
+      if (e instanceof Anthropic.AuthenticationError) {
+        logKeyShape();
+        state.__sblKeyRejected = true;
+        throw new KeyRejectedError("Anthropic API key was rejected.");
+      }
       if (e instanceof Anthropic.RateLimitError) throw new ClaudeError("Rate limited by the Anthropic API. Try again shortly.");
       if (e instanceof Anthropic.APIError) throw new ClaudeError(`Anthropic API error ${e.status ?? ""}: ${e.message}`);
       throw e;

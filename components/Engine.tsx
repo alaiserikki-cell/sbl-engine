@@ -20,7 +20,7 @@ const MAX_RETRIES = 2;
 export function Engine() {
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [tab, setTab] = useState(0);
-  const [mock, setMock] = useState(false);
+  const [mock, setMock] = useState<null | string>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -36,12 +36,16 @@ export function Engine() {
     setOrigin(window.location.origin);
     /* eslint-enable react-hooks/set-state-in-effect */
     loaded.current = true;
-    fetch("/api/claude").then((r) => r.json()).then((d) => setMock(!!d.mock)).catch(() => {});
+    refreshMode();
   }, []);
 
   useEffect(() => {
     if (loaded.current) saveCampaign(campaign);
   }, [campaign]);
+
+  function refreshMode() {
+    fetch("/api/claude").then((r) => r.json()).then((d) => setMock(d.mock ? d.reason ?? "no_key" : null)).catch(() => {});
+  }
 
   const patchAsset = useCallback((id: string, patch: Partial<Asset> | ((a: Asset) => Partial<Asset>)) => {
     setCampaign((c) =>
@@ -67,6 +71,7 @@ export function Engine() {
       setBusy("Analyzing the content (building the fact sheet)…");
       const { brief } = await callTask<{ brief: ContentBrief }>("analyze", { input });
       setCampaign((x) => x && { ...x, brief });
+      refreshMode();
       setBusy("Picking channels…");
       const { plan } = await callTask<{ plan: ChannelPlan[] }>("channels", { input, brief });
       setCampaign((x) => x && { ...x, plan });
@@ -194,11 +199,15 @@ export function Engine() {
           <p className="text-sm text-slate-500">One piece of content → channel-native posts → your approval → simulated schedule → tracked links → next moves.</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          {mock && (
+          {mock === "key_rejected" ? (
+            <span className="rounded-md bg-red-100 px-2 py-1 text-xs font-bold text-red-800" title="Anthropic rejected ANTHROPIC_API_KEY, so outputs come from the built-in offline stand-in.">
+              DEMO MODE: API key rejected, outputs are simulated
+            </span>
+          ) : mock ? (
             <span className="rounded-md bg-purple-100 px-2 py-1 text-xs font-bold text-purple-800" title="No ANTHROPIC_API_KEY set: outputs come from a built-in offline stand-in.">
               MOCK MODE: no API key
             </span>
-          )}
+          ) : null}
           {campaign && <Button variant="ghost" onClick={reset}>New campaign</Button>}
         </div>
       </header>

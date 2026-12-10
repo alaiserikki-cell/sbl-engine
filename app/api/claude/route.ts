@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
-import { ClaudeError, isMock } from "@/lib/claude";
+import { ClaudeError, KeyRejectedError, mockReason } from "@/lib/claude";
 import { analyze, evaluate, generateAsset, pickChannels, writeNextMoves } from "@/lib/tasks";
 
 export const maxDuration = 120;
 
 export async function GET() {
-  return NextResponse.json({ mock: isMock() });
+  const reason = mockReason();
+  return NextResponse.json({ mock: reason !== null, reason });
 }
 
-export async function POST(req: Request) {
-  const body = await req.json();
-  try {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function run(body: any) {
     switch (body.task) {
       case "analyze":
         return NextResponse.json({ brief: await analyze(body.input) });
@@ -26,6 +26,18 @@ export async function POST(req: Request) {
         return NextResponse.json({ moves: await writeNextMoves(body.input, body.picked, body.metricsTable) });
       default:
         return NextResponse.json({ error: "Unknown task" }, { status: 400 });
+    }
+}
+
+export async function POST(req: Request) {
+  const body = await req.json();
+  try {
+    try {
+      return await run(body);
+    } catch (e) {
+      // Key rejected: serve this request from the labelled mock instead of failing the demo.
+      if (e instanceof KeyRejectedError) return await run(body);
+      throw e;
     }
   } catch (e) {
     const msg = e instanceof ClaudeError ? e.message : "Unexpected server error.";
