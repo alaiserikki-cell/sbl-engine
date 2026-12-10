@@ -1,20 +1,31 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
+import { callGeminiJSON, GeminiError, geminiAvailable } from "./gemini";
 
-// Set when Anthropic rejects the configured key; the server then serves labelled mock output.
+// Set when Anthropic rejects the configured key; the server then switches to Gemini or labelled mock output.
 const state = globalThis as unknown as { __sblKeyRejected?: boolean };
 
 export type MockReason = "forced" | "no_key" | "key_rejected" | null;
+export type Provider = "claude" | "gemini" | null;
 
-export function mockReason(): MockReason {
-  if (process.env.MOCK_CLAUDE === "1") return "forced";
-  if (!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN)) return "no_key";
-  if (state.__sblKeyRejected) return "key_rejected";
+const hasClaudeKey = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+
+/** Which model provider serves requests: Claude first, Gemini when Claude's key is missing or rejected. */
+export function activeProvider(): Provider {
+  if (process.env.MOCK_CLAUDE === "1") return null;
+  if (hasClaudeKey() && !state.__sblKeyRejected) return "claude";
+  if (geminiAvailable()) return "gemini";
   return null;
 }
 
-/** Mock mode: forced, no credentials, or the key was rejected. Lets the demo run offline. */
+export function mockReason(): MockReason {
+  if (process.env.MOCK_CLAUDE === "1") return "forced";
+  if (activeProvider()) return null;
+  return hasClaudeKey() ? "key_rejected" : "no_key";
+}
+
+/** Mock mode: forced, or no working provider. Lets the demo run offline. */
 export function isMock(): boolean {
   return mockReason() !== null;
 }
@@ -76,6 +87,7 @@ type CallOpts<S extends z.ZodTypeAny> = {
  * On a parse/validation failure, asks once more with the error; a second failure throws.
  */
 export async function callJSON<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promise<z.infer<S>> {
+  if (activeProvider() === "gemini") return viaGemini(opts);
   const model = modelName();
   const c = getClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,6 +115,7 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promi
       if (e instanceof Anthropic.AuthenticationError) {
         logKeyShape();
         state.__sblKeyRejected = true;
+        if (geminiAvailable()) return viaGemini(opts);
         throw new KeyRejectedError("Anthropic API key was rejected.");
       }
       if (e instanceof Anthropic.RateLimitError) throw new ClaudeError("Rate limited by the Anthropic API. Try again shortly.");
@@ -135,4 +148,13 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promi
     });
   }
   throw new ClaudeError(`Claude's reply did not match the schema after a retry (${lastErr}).`);
+}
+
+async function viaGemini<S extends z.ZodTypeAny>(opts: CallOpts<S>): Promise<z.infer<S>> {
+  try {
+    return await callGeminiJSON({ system: opts.system, task: opts.task, schema: opts.schema, maxTokens: opts.maxTokens });
+  } catch (e) {
+    if (e instanceof GeminiError) throw new ClaudeError(e.message);
+    throw e;
+  }
 }

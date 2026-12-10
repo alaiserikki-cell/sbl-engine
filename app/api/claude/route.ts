@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { ClaudeError, KeyRejectedError, mockReason } from "@/lib/claude";
+import { activeProvider, ClaudeError, KeyRejectedError, mockReason } from "@/lib/claude";
 import { analyze, evaluate, generateAsset, pickChannels, writeNextMoves } from "@/lib/tasks";
 
 export const maxDuration = 120;
 
 export async function GET() {
   const reason = mockReason();
-  return NextResponse.json({ mock: reason !== null, reason });
+  return NextResponse.json({ mock: reason !== null, reason, provider: activeProvider() });
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -21,6 +21,7 @@ export function Engine() {
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [tab, setTab] = useState(0);
   const [mock, setMock] = useState<null | string>(null);
+  const [provider, setProvider] = useState<null | string>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -44,7 +45,7 @@ export function Engine() {
   }, [campaign]);
 
   function refreshMode() {
-    fetch("/api/claude").then((r) => r.json()).then((d) => setMock(d.mock ? d.reason ?? "no_key" : null)).catch(() => {});
+    fetch("/api/claude").then((r) => r.json()).then((d) => { setMock(d.mock ? d.reason ?? "no_key" : null); setProvider(d.provider ?? null); }).catch(() => {});
   }
 
   const patchAsset = useCallback((id: string, patch: Partial<Asset> | ((a: Asset) => Partial<Asset>)) => {
@@ -206,6 +207,10 @@ export function Engine() {
           ) : mock ? (
             <span className="rounded-md bg-purple-100 px-2 py-1 text-xs font-bold text-purple-800" title="No ANTHROPIC_API_KEY set: outputs come from a built-in offline stand-in.">
               MOCK MODE: no API key
+            </span>
+          ) : provider === "gemini" ? (
+            <span className="rounded-md bg-sky-100 px-2 py-1 text-xs font-bold text-sky-800" title="The Claude key is missing or was rejected, so requests go to Gemini.">
+              Running on Gemini (backup)
             </span>
           ) : null}
           {campaign && <Button variant="ghost" onClick={reset}>New campaign</Button>}

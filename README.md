@@ -17,6 +17,8 @@ npm run dev                  # http://localhost:3000
 | `ANTHROPIC_API_KEY` | Claude API key. Never commit it; `.env*` is git-ignored. |
 | `ANTHROPIC_MODEL` | Defaults to `claude-sonnet-5-5`. |
 | `MOCK_CLAUDE=1` | Optional. Forces the offline stand-in. |
+| `GEMINI_API_KEY` | Optional backup. Used automatically when the Claude key is missing or rejected. |
+| `GEMINI_MODEL` | Optional. Defaults to `gemini-3.8-flash`. |
 | `SBL_ANTHROPIC_BASE_URL` | Optional. Overrides `https://api.anthropic.com`. |
 
 With no key set the app runs in **MOCK MODE** (purple badge): a built-in stand-in builds the brief and assets from the input text so you can click through the whole flow offline. The first mock draft scores 8.1 on purpose so you can see the auto-rewrite.
