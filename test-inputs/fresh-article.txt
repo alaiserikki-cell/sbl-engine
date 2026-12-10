@@ -1,0 +1,13 @@
+Title: What we learned from reviewing 1,200 LinkedIn connection requests
+
+Last quarter our team reviewed 1,200 LinkedIn connection requests sent by sales reps at 40 B2B software companies. We wanted to know one thing: what separates a request that gets accepted from one that gets ignored?
+
+The headline finding: requests with a personalised note were accepted 38% of the time, against 21% for requests with no note at all. But not every note helped. Notes that opened with a pitch did worse than sending no note, with an acceptance rate of 17%.
+
+The best-performing notes referenced something specific and recent about the person: a post they wrote, a talk they gave, or a change at their company. These notes reached a 46% acceptance rate. Length mattered less than we expected. Notes under 200 characters performed about the same as longer ones.
+
+Timing showed a smaller effect. Requests sent Tuesday to Thursday were accepted slightly more often than those sent on Monday or Friday, but the gap was only 3 percentage points.
+
+"The note is not the place to sell," said Priya Raman, Head of Sales Development at one of the companies in the review. "It is the place to show you paid attention."
+
+Our recommendation is simple. Write one line about them, not about you. Save the pitch for after they accept, and only if the conversation earns it.
