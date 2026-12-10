@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { ClaudeError, isMock } from "@/lib/claude";
+import { LlmError, isMock, modelName } from "@/lib/llm";
 import { analyze, evaluate, generateAsset, pickChannels, writeNextMoves } from "@/lib/tasks";
 
 export const maxDuration = 120;
 
 export async function GET() {
-  return NextResponse.json({ mock: isMock() });
+  return NextResponse.json({ mock: isMock(), model: isMock() ? null : modelName() });
 }
 
 export async function POST(req: Request) {
@@ -28,8 +28,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Unknown task" }, { status: 400 });
     }
   } catch (e) {
-    const msg = e instanceof ClaudeError ? e.message : "Unexpected server error.";
-    if (!(e instanceof ClaudeError)) console.error("[claude route]", (e as Error)?.message);
+    const msg = e instanceof LlmError ? e.message : "Unexpected server error.";
+    if (!(e instanceof LlmError)) console.error("[llm route]", (e as Error)?.message);
     return NextResponse.json({ error: msg }, { status: 502 });
   }
 }

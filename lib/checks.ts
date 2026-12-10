@@ -19,7 +19,7 @@ function numbersIn(s: string): string[] {
 
 export type CodeCheck = { reasons: string[]; factIssues: string[]; cap: number };
 
-/** Deterministic guardrails that run alongside Claude's evaluate pass. */
+/** Deterministic guardrails that run alongside the model's evaluate pass. */
 export function codeChecks(
   channel: Channel,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
