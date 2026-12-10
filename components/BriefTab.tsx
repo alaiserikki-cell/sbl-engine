@@ -54,7 +54,7 @@ export function BriefTab({ campaign, onBrief, onPlan, onGenerate, busy }: {
       <div className="space-y-3">
         <Card>
           <h2 className="mb-1 font-semibold text-slate-900">Channels</h2>
-          <p className="text-xs text-slate-500">Ranked by Claude for this audience and objective. Turn off any you don&apos;t want.</p>
+          <p className="text-xs text-slate-500">Ranked by the AI for this audience and objective. Turn off any you don&apos;t want.</p>
         </Card>
         {campaign.plan.map((p) => (
           <Card key={p.channel} className={p.included ? "" : "opacity-55"}>
@@ -80,7 +80,7 @@ export function BriefTab({ campaign, onBrief, onPlan, onGenerate, busy }: {
         ))}
         {CHANNELS.some((ch) => !campaign.plan.some((p) => p.channel === ch)) && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            Not picked by Claude:
+            Not picked by the AI:
             {CHANNELS.filter((ch) => !campaign.plan.some((p) => p.channel === ch)).map((ch) => (
               <Button key={ch} variant="ghost" onClick={() => onPlan([...campaign.plan, { channel: ch, ...DEFAULT_PLAN[ch], rank: campaign.plan.length + 1, included: true }])}>
                 + {CHANNEL_LABEL[ch]}
