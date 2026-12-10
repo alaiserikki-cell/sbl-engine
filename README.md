@@ -56,3 +56,7 @@ Prompts are `.ts` files (one per prompt) so they bundle reliably on Vercel. `BRA
 3. Deploy, then run the sample once and click a tracking link.
 
 **Known limit:** click counts live in server memory, as specified. On Vercel they reset when the function instance is recycled, and a short link opened on a different instance than the one that registered it returns 404 until the Track tab is reopened (it re-registers all links). For anything beyond a demo, swap `lib/clickStore.ts` for a KV store.
+
+## Known limitation: click counts on Vercel
+
+`/r/{code}` clicks are counted in server memory. On Vercel, requests are spread across several copies of the function and each keeps its own memory, so the TRACKED click count can read lower than the real number (or 0). Redirects always work. Locally (`npm run dev`) counts are exact. For reliable counts in production, move `lib/clickStore.ts` to a shared store such as Upstash Redis.
