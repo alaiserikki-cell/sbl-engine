@@ -1,5 +1,5 @@
 import "server-only";
-import { callJSON, isMock } from "./llm";
+import { callJSON, isMock } from "./claude";
 import { codeChecks } from "./checks";
 import * as mock from "./mock";
 import { ASSET_SCHEMAS, BriefSchema, ChannelPlanSchema, EvalSchema, NextMovesSchema } from "./schemas";
@@ -85,6 +85,7 @@ export async function evaluate(
         system: stablePrefix(input, brief),
         task: `${evaluatePrompt(input.brandName, channel)}\n\nORIGINAL CONTENT:\n<<<\n${input.content}\n>>>\n\nASSET (${channel}):\n${JSON.stringify(content, null, 2)}`,
         schema: EvalSchema,
+        effort: "low",
       });
   const factIssues = [...ai.factIssues, ...code.factIssues];
   let score = Math.min(ai.score, code.cap);
@@ -111,6 +112,7 @@ export async function writeNextMoves(
       .map((p, i) => `${i + 1}. rule="${p.rule}" action template="${p.template}" facts: ${p.facts.join("; ")}`)
       .join("\n")}`,
     schema: NextMovesSchema,
+    effort: "low",
   });
   return out.moves.slice(0, picked.length);
 }

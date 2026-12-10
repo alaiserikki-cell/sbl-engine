@@ -1,5 +1,5 @@
 /**
- * Offline stand-ins for the model, used only when no API key is configured (MOCK MODE badge in the UI).
+ * Offline stand-ins for Claude, used only when no API key is configured (MOCK MODE badge in the UI).
  * They build output from the input text only, so the fact lock still holds.
  */
 import type { CampaignInput, Channel, ChannelPlan, ContentBrief, NextMove } from "./types";

@@ -1,7 +1,7 @@
 "use client";
 
 export async function callTask<T>(task: string, payload: Record<string, unknown>): Promise<T> {
-  const res = await fetch("/api/llm", {
+  const res = await fetch("/api/claude", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ task, ...payload }),

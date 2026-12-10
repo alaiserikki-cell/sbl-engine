@@ -136,7 +136,7 @@ export function TrackTab({ campaign, setCampaign }: { campaign: Campaign; setCam
         <Card>
           <div className="mb-2 flex items-center gap-2">
             <h3 className="text-sm font-semibold text-slate-800">Recommended next moves</h3>
-            <span className="text-[11px] text-slate-500">rules pick, Gemini writes</span>
+            <span className="text-[11px] text-slate-500">rules pick, Claude writes</span>
             <div className="ml-auto"><Button variant="ghost" onClick={computeMoves} disabled={movesBusy}>{movesBusy ? <Spinner /> : "Recompute"}</Button></div>
           </div>
           {movesErr && <p className="text-xs text-red-600">{movesErr}</p>}

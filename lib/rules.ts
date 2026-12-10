@@ -6,7 +6,7 @@ export type PickedMove = { rule: string; template: string; facts: string[] };
 const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
 const L = (c: ChannelAgg) => CHANNEL_LABEL[c.channel];
 
-/** recommendNext, step 1: rules pick up to 3 moves from the metrics. the model only writes them up. */
+/** recommendNext, step 1: rules pick up to 3 moves from the metrics. Claude only writes them up. */
 export function pickMoves(rows: ChannelAgg[], plan: ChannelPlan[]): PickedMove[] {
   if (!rows.length) return [];
   const moves: PickedMove[] = [];

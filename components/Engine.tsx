@@ -36,7 +36,7 @@ export function Engine() {
     setOrigin(window.location.origin);
     /* eslint-enable react-hooks/set-state-in-effect */
     loaded.current = true;
-    fetch("/api/llm").then((r) => r.json()).then((d) => setMock(!!d.mock)).catch(() => {});
+    fetch("/api/claude").then((r) => r.json()).then((d) => setMock(!!d.mock)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -195,7 +195,7 @@ export function Engine() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           {mock && (
-            <span className="rounded-md bg-purple-100 px-2 py-1 text-xs font-bold text-purple-800" title="No GEMINI_API_KEY set: outputs come from a built-in offline stand-in.">
+            <span className="rounded-md bg-purple-100 px-2 py-1 text-xs font-bold text-purple-800" title="No ANTHROPIC_API_KEY set: outputs come from a built-in offline stand-in.">
               MOCK MODE: no API key
             </span>
           )}
