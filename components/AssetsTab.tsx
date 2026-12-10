@@ -16,9 +16,9 @@ export function AssetsTab({ campaign, onNext, ...h }: { campaign: Campaign; onNe
   const working = campaign.assets.some((a) => a.busy);
   return (
     <div>
-      <Card className="mb-4 flex flex-wrap items-center gap-3 border-red-200 bg-red-50/50">
+      <Card className="mb-4 flex flex-wrap items-center gap-3 !border-brand/30 !bg-blush">
         <div className="text-sm">
-          <b className="text-red-800">Review gate: you.</b>{" "}
+          <b className="text-brand-deep">Review gate: you.</b>{" "}
           <span className="text-slate-700">Approve, edit, regenerate or reject each post. Only approved posts get a tracking link and a calendar slot.</span>
         </div>
         <div className="ml-auto flex items-center gap-3 text-sm text-slate-600">
@@ -27,7 +27,7 @@ export function AssetsTab({ campaign, onNext, ...h }: { campaign: Campaign; onNe
           <Button variant="primary" disabled={!approved} onClick={onNext}>Go to schedule</Button>
         </div>
       </Card>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="stagger grid gap-4 lg:grid-cols-2">
         {campaign.assets.map((a) => <AssetCard key={a.id} asset={a} brand={campaign.input.brandName} {...h} />)}
       </div>
     </div>
@@ -38,7 +38,7 @@ function AssetCard({ asset: a, brand, onApprove, onReject, onUnapprove, onSaveEd
   const [editing, setEditing] = useState(false);
   const busy = !!a.busy;
   return (
-    <Card className={a.status === "approved" ? "ring-2 ring-emerald-300" : a.status === "rejected" ? "opacity-60" : ""}>
+    <Card className={a.status === "approved" ? "ring-2 ring-emerald-500" : a.status === "rejected" ? "opacity-60" : ""}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="font-semibold text-slate-900">{CHANNEL_LABEL[a.channel]}</span>
         <StatusPill status={a.status} />

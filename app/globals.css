@@ -1,6 +1,208 @@
 @import "tailwindcss";
 
-body {
-  background: #f8fafc;
-  color: #0f172a;
+/*
+ * Design system: warm cream paper, ink black, one loud orange.
+ * The slate scale is re-mapped to warm neutrals, so every existing
+ * slate-* class in the app picks up the new look without markup changes.
+ */
+@theme {
+  --color-brand: #ff5400;
+  --color-brand-deep: #d94600;
+  --color-brand-soft: #ffd9c4;
+  --color-blush: #f9e2e1;
+  --color-paper: #f8eee8;
+  --color-paper-light: #fdf8f5;
+  --color-ink: #120d0b;
+
+  --color-slate-50: #fdf8f5;
+  --color-slate-100: #f6ebe4;
+  --color-slate-200: #ecdcd2;
+  --color-slate-300: #dcc6b8;
+  --color-slate-400: #ae9586;
+  --color-slate-500: #85705f;
+  --color-slate-600: #65534a;
+  --color-slate-700: #483b34;
+  --color-slate-800: #2c2420;
+  --color-slate-900: #120d0b;
+
+  /* Informational "working…" states use orange tints instead of blue. */
+  --color-blue-50: #fff1e8;
+  --color-blue-200: #ffd0b3;
+  --color-blue-600: #e04a00;
+  --color-blue-700: #c24000;
+  --color-blue-800: #9e3400;
+  --color-blue-900: #702400;
+
+  --font-sans: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body-face), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-paper-light);
+}
+
+/* Condensed, heavy display type. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  letter-spacing: -0.02em;
+  line-height: 0.82;
+  text-transform: uppercase;
+}
+
+/* ---------- Motion ---------- */
+
+/* 1. Page-load wipe: an orange circle that shrinks away from the corner. */
+.intro-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--color-brand);
+  clip-path: circle(150% at 85% 110%);
+  animation: wipe-out 1.1s var(--ease-out-expo) 0.15s forwards;
+}
+@keyframes wipe-out {
+  to { clip-path: circle(0% at 85% 110%); visibility: hidden; }
+}
+
+/* 2. Masked rise: lines slide up from behind a mask. */
+.rise-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.04em; }
+.rise { display: inline-block; transform: translateY(105%); animation: rise 0.9s var(--ease-out-expo) forwards; }
+@keyframes rise { to { transform: translateY(0); } }
+
+/* 3. Letter-by-letter ink fill: soft orange -> brand orange -> ink. */
+.ink-fill > span {
+  color: var(--color-brand-soft);
+  animation: ink 0.5s ease forwards;
+}
+@keyframes ink {
+  50% { color: var(--color-brand); }
+  100% { color: var(--color-ink); }
+}
+
+/* 4. Sticker pills: tilted, pop in with overshoot, wobble on hover. */
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border-radius: 999px;
+  padding: 0.45em 1em;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: rotate(var(--tilt, -4deg)) scale(0);
+  animation: pop 0.6s var(--ease-out-back) forwards;
+  transition: transform 0.35s var(--ease-out-back);
+}
+@keyframes pop {
+  to { transform: rotate(var(--tilt, -4deg)) scale(1); }
+}
+.sticker:hover {
+  animation: none;
+  transform: rotate(calc(var(--tilt, -4deg) * -1)) scale(1.08);
+}
+
+/* 5. Tilted marquee ribbon. */
+.ribbon {
+  overflow: hidden;
+  background: var(--color-brand);
+  color: var(--color-paper-light);
+  transform: rotate(-1.6deg);
+  margin-inline: -2rem;
+}
+.ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+.ribbon:hover .ribbon-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* 6. Section reveal when a tab opens. */
+.reveal { animation: reveal 0.6s var(--ease-out-expo) both; }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.stagger > * { animation: reveal 0.6s var(--ease-out-expo) both; }
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.stagger > *:nth-child(6) { animation-delay: 0.3s; }
+.stagger > *:nth-child(n + 7) { animation-delay: 0.36s; }
+
+/* 7. Buttons: a fill sweeps up from the bottom on hover. */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.35s var(--ease-out-expo), border-color 0.35s, transform 0.2s;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sweep, var(--color-brand));
+  transform: translateY(101%);
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.btn:not(:disabled):hover::before { transform: translateY(0); }
+.btn:not(:disabled):active { transform: scale(0.97); }
+
+/* 8. Cards lift on hover. */
+.lift { transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s var(--ease-out-expo); }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgb(18 13 11 / 0.35); }
+
+/* 9. Underline that draws in on hover. */
+.draw-underline {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px;
+  transition: background-size 0.4s var(--ease-out-expo);
+}
+.draw-underline:hover { background-size: 100% 2px; }
+
+/* 10. Orange spinning loop for "working" states. */
+.loop-spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Pulsing dot for live/working indicators. */
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+@keyframes pulse-dot { 50% { transform: scale(0.6); opacity: 0.5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-wipe { display: none; }
+  .rise, .sticker, .reveal, .stagger > *, .ink-fill > span { animation: none !important; transform: none; opacity: 1; }
+  .sticker { transform: rotate(var(--tilt, -4deg)); }
+  .ink-fill > span { color: var(--color-ink); }
+  .ribbon-track { animation: none; }
+  .btn::before, .lift, .draw-underline { transition: none; }
+}
+
+/* Section headings inside the app use the condensed display face. */
+@layer components {
+  h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+}
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }

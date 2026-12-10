@@ -6,17 +6,17 @@ import { download, slugify } from "@/lib/util";
 import { Button, Card } from "./ui";
 
 export const CHANNEL_COLOR: Record<string, string> = {
-  linkedin: "bg-blue-100 text-blue-900 border-blue-200",
-  email: "bg-amber-100 text-amber-900 border-amber-200",
-  short_video: "bg-pink-100 text-pink-900 border-pink-200",
+  linkedin: "bg-ink text-paper-light border-ink",
+  email: "bg-brand text-white border-brand",
+  short_video: "bg-blush text-brand-deep border-brand/30",
   x: "bg-slate-200 text-slate-900 border-slate-300",
-  carousel: "bg-indigo-100 text-indigo-900 border-indigo-200",
-  community: "bg-teal-100 text-teal-900 border-teal-200",
+  carousel: "bg-amber-100 text-amber-900 border-amber-300",
+  community: "bg-emerald-100 text-emerald-900 border-emerald-300",
 };
 
 export function SimulatedBanner() {
   return (
-    <div className="mb-4 rounded-md border-2 border-dashed border-amber-400 bg-amber-50 px-3 py-2 text-center text-sm font-bold tracking-wide text-amber-900">
+    <div className="mb-4 rounded-2xl border-2 border-dashed border-brand bg-blush px-3 py-2 text-center text-sm font-bold tracking-wide text-brand-deep">
       SIMULATED PUBLISHING: nothing is posted
     </div>
   );
@@ -67,7 +67,7 @@ function WeekView({ start, items }: { start: Date; items: Asset[] }) {
               <div className="mb-1.5 text-center text-xs font-semibold text-slate-500">{d.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}</div>
               <div className="space-y-1.5">
                 {dayItems.map((a) => (
-                  <div key={a.id} className={`rounded border p-1.5 text-[11px] ${CHANNEL_COLOR[a.channel]}`}>
+                  <div key={a.id} className={`rounded-xl border p-1.5 text-[11px] transition-transform duration-300 ease-out hover:-translate-y-0.5 hover:-rotate-2 ${CHANNEL_COLOR[a.channel]}`}>
                     <div className="font-bold">{new Date(a.scheduledAt!).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {CHANNEL_LABEL[a.channel]}</div>
                     <div className="line-clamp-3">{headline(a)}</div>
                   </div>

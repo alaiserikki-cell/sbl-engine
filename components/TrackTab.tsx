@@ -102,7 +102,7 @@ export function TrackTab({ campaign, setCampaign }: { campaign: Campaign; setCam
                   <td className="px-3 py-2"><div className="max-w-56 truncate font-medium text-slate-900" title={headline(a)}>{headline(a)}</div><div className="font-mono text-[10px] text-slate-400">{a.id}</div></td>
                   <td className="px-3 py-2">{CHANNEL_LABEL[r.channel]}</td>
                   <td className="px-3 py-2">
-                    <a href={a.trackingUrl} target="_blank" rel="noreferrer" className="font-mono text-xs text-blue-600 underline">{a.trackingUrl?.replace(/^https?:\/\//, "")}</a>
+                    <a href={a.trackingUrl} target="_blank" rel="noreferrer" className="draw-underline font-mono text-xs text-brand-deep underline-offset-2 hover:text-brand">{a.trackingUrl?.replace(/^https?:\/\//, "")}</a>
                     <div className="max-w-64 truncate font-mono text-[10px] text-slate-400" title={l?.url}>{l?.url}</div>
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">{l?.leadSource}</td>
@@ -124,11 +124,11 @@ export function TrackTab({ campaign, setCampaign }: { campaign: Campaign; setCam
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={agg.map((a) => ({ name: CHANNEL_LABEL[a.channel], leads: a.leads }))}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="leads" fill="#0f172a" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ecdcd2" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#65534a" }} stroke="#dcc6b8" />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#65534a" }} stroke="#dcc6b8" />
+                <Tooltip cursor={{ fill: "#f9e2e1" }} contentStyle={{ borderRadius: 14, border: "1px solid #120d0b", background: "#fdf8f5" }} />
+                <Bar dataKey="leads" fill="#ff5400" radius={[14, 14, 0, 0]} animationDuration={900} animationEasing="ease-out" activeBar={{ fill: "#120d0b" }} />
               </BarChart>
             </ResponsiveContainer>
           </div>
