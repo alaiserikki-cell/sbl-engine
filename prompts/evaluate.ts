@@ -19,6 +19,7 @@ ${CHANNEL_RULES[channel] ?? ""}
 Fact lock means: a specific number, name, quote, result or claim that is NOT supported by the brief or the ORIGINAL CONTENT.
 - Anything the original content states (even strongly, e.g. "the team that reaches out within days gets the conversation") is supported.
 - Paraphrases, summaries, examples drawn from the content, and calls to action are NOT fact issues.
+- A paraphrase that turns a qualitative statement into an absolute or a number IS a fact issue (e.g. source "without relying on paid ads" -> post "zero ad spend" or "$0 spent"; source "likely conversions" -> post "sales").
 - Tone, hedging, emphasis and style are NOT fact issues; put them in reasons.
 
 Calibration: 9-10 = publish as is. 8.5 = publishable with minor polish. 7-8 = needs a real fix. 5 or below = fact violation or broken format.
